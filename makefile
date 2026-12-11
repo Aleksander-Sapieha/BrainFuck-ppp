@@ -1,6 +1,6 @@
 all:
 	@mkdir -p build
-	@g++ -std=c++26 -o build/bfppp src/bfppp.cpp
+	@g++ -std=c++26 -o build/bfppp src/bfppp.cpp -lstdc++exp
 
 clean:
 	@rm -rf build

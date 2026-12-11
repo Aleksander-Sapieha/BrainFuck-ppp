@@ -1,5 +1,8 @@
+// Custom headers
 #include "bfppp.hpp"
+#include "libs/utils.hpp"
 
+// Standard headers
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -42,10 +45,10 @@ public:
                     --tape_[pointer_];
                     break;
                 case '.':
-                    std::cout.put(static_cast<char>(tape_[pointer_])).flush();
+                    utils::print(static_cast<unsigned int>(tape_[pointer_]));
                     break;
                 case ',':
-                    tape_[pointer_] = static_cast<std::uint8_t>(std::cin.get());
+                    tape_[pointer_] = static_cast<std::uint8_t>(utils::in()[0]);
                     break;
                 case '[':
                     if (tape_[pointer_] == 0) {
@@ -66,7 +69,7 @@ public:
                     tape_[pointer_] = 0;
                     break;
                 case '$':
-                    std::cout << static_cast<unsigned int>(tape_[pointer_]) << std::flush;
+                    utils::print(static_cast<unsigned int>(tape_[pointer_]));
                     break;
                 case '%':
                     define_function(code, pc);
@@ -85,8 +88,8 @@ public:
                     continue;
                 case '"':
                     ++pc;
-                    while (pc < code.size() && code[pc] != '\0' && code[pc] != '"') {
-                        std::cout.put(code[pc]);
+                    while(std::cmp_less(pc, code.size()) && code[pc] != '\0' && code[pc] != '"') {
+                        utils::print(static_cast<unsigned int>(code[pc]));
                         ++pc;
                     }
                     std::cout.flush();
@@ -308,24 +311,24 @@ private:
             const std::string imported_code{
                 std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
             if (file.bad()) {
-                std::cerr << "Error reading imported file: " << candidate << '\n';
+                utils::errorln("Error reading imported file: ", candidate);
                 return;
             }
             execute(imported_code, candidate.parent_path());
             return;
         }
-        std::cerr << "Error opening imported file: " << filename << '\n';
+        utils::errorln("Error opening imported file: ", filename);
     }
 };
 
 void bfppp_impl(const char* input, char* output) {
     if (output == nullptr) {
-        std::cerr << "Output buffer is null\n";
+        utils::errorln("Output buffer is null");
         return;
     }
     output[0] = '\0';
     if (input == nullptr) {
-        std::cerr << "Input code is null\n";
+        utils::errorln("Input code is null");
         return;
     }
 
@@ -347,14 +350,14 @@ int main(int argc, char** argv) {
 
     std::ifstream file(input_path, std::ios::binary);
     if (!file) {
-        std::cerr << "Error opening file: " << input_path << '\n';
+        utils::errorln("Error opening file: ", input_path);
         return 1;
     }
 
     const std::string code{std::istreambuf_iterator<char>(file),
                            std::istreambuf_iterator<char>()};
     if (file.bad()) {
-        std::cerr << "Error reading file: " << input_path << '\n';
+        utils::errorln("Error reading file: ", input_path);
         return 1;
     }
 

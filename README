@@ -40,13 +40,16 @@ between 0 and 255.
     @      Set the current cell to zero.
     $      Write the current cell as an unsigned decimal number.
     =x     Set the current cell to the byte value of the next character, x.
-    "text" Write text literally to standard output, up to the next quote.
+    "text" Write text to standard output, up to the next unescaped quote.
     ?name{arguments}  Call a function with the given arguments.
     !path  Import another source file.
     %name{parameters}(body)  Define a function with the given parameters and body.
 
-For example, =A. writes A, and +++$ writes 3. String literals do not support
-escape sequences. Characters not recognized as commands are ignored, but
+For example, =A. writes A, and +++$ writes 3. String literals support the
+escapes \a, \b, \f, \n, \r, \t, \v, \\, \', and \". Octal escapes consume up
+to three digits (for example, \033); hexadecimal escapes begin with \x and
+consume all following hexadecimal digits (for example, \x1b). These escapes
+write byte values. Characters not recognized as commands are ignored, but
 command characters in ordinary text are still executed. Loop matching counts
 brackets even inside comments, strings, or other constructs, so keep brackets
 balanced within loop bodies.

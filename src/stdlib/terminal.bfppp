@@ -1,0 +1,67 @@
+%clear_terminal{}(
+    "\033[H\033[J"
+)
+
+%set_cursor_position{x, y}(
+    "\033[x;yH"
+)
+
+%hide_cursor{}(
+    "\033[?25l"
+)
+
+%show_cursor{}(
+    "\033[?25h"
+)
+
+%move_cursor_home{}(
+    "\033[H"
+)
+
+%move_cursor_up{n}(
+    "\033[nA"
+)
+
+%move_cursor_down{n}(
+    "\033[nB"
+)
+
+%move_cursor_left{n}(
+    "\033[nD"
+)
+
+%move_cursor_right{n}(
+    "\033[nC"
+)
+
+%set_text_color_red{}(
+    "\033[38;5;1m"
+)
+
+%set_text_color_green{}(
+    "\033[38;5;2m"
+)
+
+%set_text_color_blue{}(
+    "\033[38;5;4m"
+)
+
+%set_text_color_yellow{}(
+    "\033[38;5;3m"
+)
+
+%set_text_rgb{r, g, b}(
+    "\033[38;2;rgbm"
+)
+
+%reset_text_color{}(
+    "\033[39m"
+)
+
+%set_background_rgb{r, g, b}(
+    "\033[48;2;rgbm"
+)
+
+%reset_background_color{}(
+    "\033[49m"
+)

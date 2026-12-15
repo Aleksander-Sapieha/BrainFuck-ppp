@@ -41,6 +41,9 @@ between 0 and 255.
     $      Write the current cell as an unsigned decimal number.
     =x     Set the current cell to the byte value of the next character, x.
     "text" Write text literally to standard output, up to the next quote.
+    ?name{arguments}  Call a function with the given arguments.
+    !path  Import another source file.
+    %name{parameters}(body)  Define a function with the given parameters and body.
 
 For example, =A. writes A, and +++$ writes 3. String literals do not support
 escape sequences. Characters not recognized as commands are ignored, but
@@ -80,8 +83,7 @@ no dot, the interpreter also tries .bfppp and .bfpp extensions relative to the
 importing file. Import errors are written to standard error. Imported files
 share the tape and function definitions with the importing program.
 
-The bundled src/stdlib/io.bfppp defines printChar, inputChar, and printStr.
-See src/test.bfppp for an example that imports it.
+The bundled src/stdlib/io.bfppp defines printChar, inputChar, and printStr functions, along with many more.
 
 License
 -------

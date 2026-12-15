@@ -1,4 +1,4 @@
-#define TERMINAL_H_IMPLEMENTATION
+#define TERMINAL_HPP_IMPLEMENTATION
 // Custom headers
 #include "bfppp.hpp"
 
@@ -20,7 +20,6 @@
 #include <sourceguy/input.hpp>
 
 #define STD_PATH "/usr/local/lib/brainfuck-ppp"
-
 namespace {
 
 class Interpreter {
@@ -322,40 +321,24 @@ private:
             const std::string imported_code{
                 std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
             if (file.bad()) {
-                terminal::set_color(TERMINAL_COLOR_RED);
-                terminal::set_text_style(TERMINAL_TEXT_BOLD);
-                print::errorln("Error reading imported file: ", candidate);
-                terminal::set_color(TERMINAL_COLOR_DEFAULT);
-                terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
+                printErrLn("Error reading imported file: ", candidate);
                 return;
             }
             execute(imported_code, candidate.parent_path());
             return;
         }
-        terminal::set_color(TERMINAL_COLOR_RED);
-        terminal::set_text_style(TERMINAL_TEXT_BOLD);
-        print::errorln("Error opening imported file: ", filename);
-        terminal::set_color(TERMINAL_COLOR_DEFAULT);
-        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
+        printErrLn("Error opening imported file: ", filename);
     }
 };
 
 void bfppp_impl(const char* input, char* output) {
     if (output == nullptr) {
-        terminal::set_color(TERMINAL_COLOR_RED);
-        terminal::set_text_style(TERMINAL_TEXT_BOLD);
-        print::errorln("Output buffer is null");
-        terminal::set_color(TERMINAL_COLOR_DEFAULT);
-        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
+        printErrLn("Output buffer is null");
         return;
     }
     output[0] = '\0';
     if (input == nullptr) {
-        terminal::set_color(TERMINAL_COLOR_RED);
-        terminal::set_text_style(TERMINAL_TEXT_BOLD);
-        print::errorln("Input code is null");
-        terminal::set_color(TERMINAL_COLOR_DEFAULT);
-        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
+        printErrLn("Input code is null");
         return;
     }
 
@@ -377,22 +360,14 @@ int main(int argc, char** argv) {
 
     std::ifstream file(input_path, std::ios::binary);
     if (!file) {
-        terminal::set_color(TERMINAL_COLOR_RED);
-        terminal::set_text_style(TERMINAL_TEXT_BOLD);
-        print::errorln("Error opening file: ", input_path);
-        terminal::set_color(TERMINAL_COLOR_DEFAULT);
-        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
+        printErrLn("Error opening file: ", input_path);
         return 1;
     }
 
     const std::string code{std::istreambuf_iterator<char>(file),
                            std::istreambuf_iterator<char>()};
     if (file.bad()) {
-        terminal::set_color(TERMINAL_COLOR_RED);
-        terminal::set_text_style(TERMINAL_TEXT_BOLD);
-        print::errorln("Error reading file: ", input_path);
-        terminal::set_color(TERMINAL_COLOR_DEFAULT);
-        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
+        printErrLn("Error reading file: ", input_path);
         return 1;
     }
 

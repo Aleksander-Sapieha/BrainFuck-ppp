@@ -10,11 +10,12 @@ Build and run
 The Makefile requires make and g++ with support for -std=c++26:
 
     make
-    ./build/bfppp src/test.bfppp
+    ./build/bfppp test.bfppp
 
-The example prints "aHello World" followed by a newline. If no filename is
-provided, the interpreter reads program.bfppp from the current directory. The
-command-line interpreter appends a newline after executing the program.
+The example emits terminal control sequences and prints "test" and "test2".
+If no filename is provided, the interpreter reads program.bfppp from the
+current directory. The command-line interpreter appends a newline after
+executing the program.
 
 If your compiler does not yet accept -std=c++26, the current source can also
 be built with C++20:
@@ -22,7 +23,9 @@ be built with C++20:
     mkdir -p build
     g++ -std=c++20 -o build/bfppp src/bfppp.cpp
 
-Run make clean to remove the build directory.
+Run make install to install the interpreter and standard library under
+/usr/local, or set PREFIX to choose another installation prefix. Run make
+test to check imports, and make clean to remove the build directory.
 
 Language
 --------
@@ -85,6 +88,12 @@ then tried as given from the current working directory. When the path contains
 no dot, the interpreter also tries .bfppp and .bfpp extensions relative to the
 importing file. Import errors are written to standard error. Imported files
 share the tape and function definitions with the importing program.
+
+If no local file is found, the interpreter searches the bundled or installed
+standard library. Both !stdlib/io.bfppp and !io.bfppp refer to its io module;
+the extensions may also be omitted. The build-tree lookup uses the executable's
+location on Linux. An installed interpreter looks in ../lib/brainfuck-ppp
+relative to its executable, then /usr/local/lib/brainfuck-ppp.
 
 The bundled src/stdlib/io.bfppp defines printChar, inputChar, and printStr functions, along with many more.
 

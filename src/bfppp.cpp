@@ -13,14 +13,29 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 #include <sourceguy/print.hpp>
 #include <sourceguy/terminal.hpp>
 #include <sourceguy/input.hpp>
 
-#define STD_PATH "/usr/local/lib/brainfuck-ppp"
 namespace {
+
+std::vector<std::filesystem::path> standard_library_dirs() {
+    std::vector<std::filesystem::path> dirs;
+    std::error_code error;
+    const auto executable = std::filesystem::canonical("/proc/self/exe", error);
+    if (!error) {
+        const auto bin_dir = executable.parent_path();
+        if (bin_dir.filename() == "build") {
+            dirs.push_back(bin_dir / "../src/stdlib");
+        }
+        dirs.push_back(bin_dir / "../lib/brainfuck-ppp");
+    }
+    dirs.emplace_back("/usr/local/lib/brainfuck-ppp");
+    return dirs;
+}
 
 class Interpreter {
 public:
@@ -373,11 +388,20 @@ private:
             candidates.emplace_back(resolved_path.string() + ".bfppp");
             candidates.emplace_back(resolved_path.string() + ".bfpp");
         }
-        const auto standard_path = std::filesystem::path(STD_PATH) / requested_path;
-        candidates.push_back(standard_path);
-        if (filename.find('.') == std::string::npos) {
-            candidates.emplace_back(standard_path.string() + ".bfppp");
-            candidates.emplace_back(standard_path.string() + ".bfpp");
+        if (!requested_path.is_absolute()) {
+            auto library_path = requested_path;
+            if (requested_path.begin() != requested_path.end() &&
+                *requested_path.begin() == "stdlib") {
+                library_path = requested_path.lexically_relative("stdlib");
+            }
+            for (const auto& dir : standard_library_dirs()) {
+                const auto standard_path = dir / library_path;
+                candidates.push_back(standard_path);
+                if (filename.find('.') == std::string::npos) {
+                    candidates.emplace_back(standard_path.string() + ".bfppp");
+                    candidates.emplace_back(standard_path.string() + ".bfpp");
+                }
+            }
         }
 
         for (const auto& candidate : candidates) {

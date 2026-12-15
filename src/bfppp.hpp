@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BFPP_HPP
+#define BFPP_HPP
 
 // Standard headers
 #include <string>
@@ -32,3 +33,5 @@ template<typename... Args>
 void printErrLn(Args&&... args);
 
 #include "bfppp.tpp"
+
+#endif // BFPP_HPP

@@ -1,5 +1,8 @@
+#define TERMINAL_H_IMPLEMENTATION
+// Custom headers
 #include "bfppp.hpp"
 
+// Standard headers and other dependencies
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -12,6 +15,11 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+#include <sourceguy/print.hpp>
+#include <sourceguy/terminal.hpp>
+#include <sourceguy/input.hpp>
+
+#define STD_PATH "/usr/local/lib/brainfuck-ppp"
 
 namespace {
 
@@ -42,10 +50,10 @@ public:
                     --tape_[pointer_];
                     break;
                 case '.':
-                    std::cout.put(static_cast<char>(tape_[pointer_])).flush();
+                    print::print(tape_[pointer_]);
                     break;
                 case ',':
-                    tape_[pointer_] = static_cast<std::uint8_t>(std::cin.get());
+                    tape_[pointer_] = static_cast<std::uint8_t>(input::get_input("")[0]);
                     break;
                 case '[':
                     if (tape_[pointer_] == 0) {
@@ -66,7 +74,7 @@ public:
                     tape_[pointer_] = 0;
                     break;
                 case '$':
-                    std::cout << static_cast<unsigned int>(tape_[pointer_]) << std::flush;
+                    print::print(static_cast<unsigned int>(tape_[pointer_]));
                     break;
                 case '%':
                     define_function(code, pc);
@@ -85,8 +93,8 @@ public:
                     continue;
                 case '"':
                     ++pc;
-                    while (pc < code.size() && code[pc] != '\0' && code[pc] != '"') {
-                        std::cout.put(code[pc]);
+                    while(std::cmp_less(pc, code.size()) && code[pc] != '\0' && code[pc] != '"') {
+                        print::print(code[pc]);
                         ++pc;
                     }
                     std::cout.flush();
@@ -298,6 +306,12 @@ private:
             candidates.emplace_back(resolved_path.string() + ".bfppp");
             candidates.emplace_back(resolved_path.string() + ".bfpp");
         }
+        const auto standard_path = std::filesystem::path(STD_PATH) / requested_path;
+        candidates.push_back(standard_path);
+        if (filename.find('.') == std::string::npos) {
+            candidates.emplace_back(standard_path.string() + ".bfppp");
+            candidates.emplace_back(standard_path.string() + ".bfpp");
+        }
 
         for (const auto& candidate : candidates) {
             std::ifstream file(candidate, std::ios::binary);
@@ -308,24 +322,40 @@ private:
             const std::string imported_code{
                 std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
             if (file.bad()) {
-                std::cerr << "Error reading imported file: " << candidate << '\n';
+                terminal::set_color(TERMINAL_COLOR_RED);
+                terminal::set_text_style(TERMINAL_TEXT_BOLD);
+                print::errorln("Error reading imported file: ", candidate);
+                terminal::set_color(TERMINAL_COLOR_DEFAULT);
+                terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
                 return;
             }
             execute(imported_code, candidate.parent_path());
             return;
         }
-        std::cerr << "Error opening imported file: " << filename << '\n';
+        terminal::set_color(TERMINAL_COLOR_RED);
+        terminal::set_text_style(TERMINAL_TEXT_BOLD);
+        print::errorln("Error opening imported file: ", filename);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
+        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
     }
 };
 
 void bfppp_impl(const char* input, char* output) {
     if (output == nullptr) {
-        std::cerr << "Output buffer is null\n";
+        terminal::set_color(TERMINAL_COLOR_RED);
+        terminal::set_text_style(TERMINAL_TEXT_BOLD);
+        print::errorln("Output buffer is null");
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
+        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
         return;
     }
     output[0] = '\0';
     if (input == nullptr) {
-        std::cerr << "Input code is null\n";
+        terminal::set_color(TERMINAL_COLOR_RED);
+        terminal::set_text_style(TERMINAL_TEXT_BOLD);
+        print::errorln("Input code is null");
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
+        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
         return;
     }
 
@@ -347,19 +377,27 @@ int main(int argc, char** argv) {
 
     std::ifstream file(input_path, std::ios::binary);
     if (!file) {
-        std::cerr << "Error opening file: " << input_path << '\n';
+        terminal::set_color(TERMINAL_COLOR_RED);
+        terminal::set_text_style(TERMINAL_TEXT_BOLD);
+        print::errorln("Error opening file: ", input_path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
+        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
         return 1;
     }
 
     const std::string code{std::istreambuf_iterator<char>(file),
                            std::istreambuf_iterator<char>()};
     if (file.bad()) {
-        std::cerr << "Error reading file: " << input_path << '\n';
+        terminal::set_color(TERMINAL_COLOR_RED);
+        terminal::set_text_style(TERMINAL_TEXT_BOLD);
+        print::errorln("Error reading file: ", input_path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
+        terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
         return 1;
     }
 
     Interpreter interpreter;
     interpreter.execute(code, input_path.parent_path());
-    std::cout << '\n';
+    print::println();
     return 0;
 }

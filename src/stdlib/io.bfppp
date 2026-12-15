@@ -1,5 +1,11 @@
 %printChar{o}(=o.)
+
 %inputChar{}(,)
+
 %printStr{text}(
     "text"
 )
+
+%printData{n}(=n.$)
+
+%reset{}(@)

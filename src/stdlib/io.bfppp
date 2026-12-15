@@ -5,6 +5,10 @@
 %printStr{text}(
     "text"
 )
+%printStrLn{text}(
+    "text"
+    "\n"
+)
 
 %printData{n}(=n.$)
 

@@ -92,9 +92,77 @@ public:
                     continue;
                 case '"':
                     ++pc;
-                    while(std::cmp_less(pc, code.size()) && code[pc] != '\0' && code[pc] != '"') {
-                        print::print(code[pc]);
+                    while (std::cmp_less(pc, code.size()) && code[pc] != '\0') {
+                        const char character = code[pc];
+                        if (character == '"') {
+                            break;
+                        }
                         ++pc;
+                        if (character != '\\') {
+                            std::cout.put(character);
+                            continue;
+                        }
+
+                        if (pc >= code.size() || code[pc] == '\0') {
+                            printErrLn("Incomplete escape sequence in string literal");
+                            break;
+                        }
+
+                        const char escape = code[pc++];
+                        switch (escape) {
+                            case 'a': std::cout.put('\a'); break;
+                            case 'b': std::cout.put('\b'); break;
+                            case 'f': std::cout.put('\f'); break;
+                            case 'n': std::cout.put('\n'); break;
+                            case 'r': std::cout.put('\r'); break;
+                            case 't': std::cout.put('\t'); break;
+                            case 'v': std::cout.put('\v'); break;
+                            case '\\': std::cout.put('\\'); break;
+                            case '\'': std::cout.put('\''); break;
+                            case '"': std::cout.put('"'); break;
+                            case 'x': {
+                                unsigned int value = 0;
+                                std::size_t digits = 0;
+                                while (pc < code.size() && code[pc] != '\0') {
+                                    const unsigned char digit =
+                                        static_cast<unsigned char>(code[pc]);
+                                    unsigned int hex_value;
+                                    if (digit >= '0' && digit <= '9') {
+                                        hex_value = digit - '0';
+                                    } else if (digit >= 'a' && digit <= 'f') {
+                                        hex_value = digit - 'a' + 10;
+                                    } else if (digit >= 'A' && digit <= 'F') {
+                                        hex_value = digit - 'A' + 10;
+                                    } else {
+                                        break;
+                                    }
+                                    value = (value * 16 + hex_value) & 0xff;
+                                    ++pc;
+                                    ++digits;
+                                }
+                                if (digits == 0) {
+                                    printErrLn("Hex escape sequence requires at least one digit");
+                                } else {
+                                    std::cout.put(static_cast<char>(value));
+                                }
+                                break;
+                            }
+                            default:
+                                if (escape >= '0' && escape <= '7') {
+                                    unsigned int value =
+                                        static_cast<unsigned int>(escape - '0');
+                                    for (int digit = 1; digit < 3 && pc < code.size() &&
+                                         code[pc] >= '0' && code[pc] <= '7'; ++digit) {
+                                        value = value * 8 +
+                                                static_cast<unsigned int>(code[pc++] - '0');
+                                    }
+                                    std::cout.put(static_cast<char>(value & 0xff));
+                                } else {
+                                    printErrLn("Unknown escape sequence: \\", escape);
+                                    std::cout.put(escape);
+                                }
+                                break;
+                        }
                     }
                     std::cout.flush();
                     break;

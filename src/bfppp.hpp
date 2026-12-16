@@ -29,9 +29,4 @@ struct Function {
 
 void bfppp(const char* input, char* output);
 
-template<typename... Args>
-void printErrLn(Args&&... args);
-
-#include "bfppp.tpp"
-
 #endif // BFPP_HPP

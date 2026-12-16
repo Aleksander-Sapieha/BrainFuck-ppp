@@ -411,24 +411,24 @@ private:
             const std::string imported_code{
                 std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
             if (file.bad()) {
-                printErrLn("Error reading imported file: ", candidate);
+                std::fprintf(stderr, "Error reading imported file: %s\n", candidate.string().c_str());
                 return;
             }
             execute(imported_code, candidate.parent_path());
             return;
         }
-        printErrLn("Error opening imported file: ", filename);
+        std::fprintf(stderr, "Error opening imported file: %s\n", filename.c_str());
     }
 };
 
 void bfppp_impl(const char* input, char* output) {
     if (output == nullptr) {
-        printErrLn("Output buffer is null");
+        std::fprintf(stderr, "Output buffer is null\n");
         return;
     }
     output[0] = '\0';
     if (input == nullptr) {
-        printErrLn("Input code is null");
+        std::fprintf(stderr, "Input code is null\n");
         return;
     }
 
@@ -450,19 +450,19 @@ int main(int argc, char** argv) {
 
     std::ifstream file(input_path, std::ios::binary);
     if (!file) {
-        printErrLn("Error opening file: ", input_path);
+        std::fprintf(stderr, "Error opening file: %s\n", input_path.string().c_str());
         return 1;
     }
 
     const std::string code{std::istreambuf_iterator<char>(file),
                            std::istreambuf_iterator<char>()};
     if (file.bad()) {
-        printErrLn("Error reading file: ", input_path);
+        std::fprintf(stderr, "Error reading file: %s\n", input_path.string().c_str());
         return 1;
     }
 
     Interpreter interpreter;
     interpreter.execute(code, input_path.parent_path());
-    print::println();
+    std::println();
     return 0;
 }

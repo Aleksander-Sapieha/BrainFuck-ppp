@@ -1,8 +1,8 @@
 mkdir -p .dump
-objdump -D build/bfppp.o > .dump/bfppp.cpp-decompiled
-objdump -S build/bfppp.o > .dump/bfppp.cpp-source
-objdump -t build/bfppp.o > .dump/bfppp.cpp-symbol
-objdump -h build/bfppp.o > .dump/bfppp.cpp-header
-objdump -r build/bfppp.o > .dump/bfppp.cpp-relocs
-objdump -s build/bfppp.o > .dump/bfppp.cpp-contents
-objdump -x build/bfppp.o > .dump/bfppp.cpp-allh
+objdump -D build/bfppp.o > .dump/bfppp-disassembly.cpp-objdump
+objdump -S build/bfppp.o > .dump/bfppp-source.cpp-objdump
+objdump -t build/bfppp.o > .dump/bfppp-symbols.cpp-objdump
+objdump -h build/bfppp.o > .dump/bfppp-header.cpp-objdump
+objdump -r build/bfppp.o > .dump/bfppp-relocs.cpp-objdump
+objdump -s build/bfppp.o > .dump/bfppp-contents.cpp-objdump
+objdump -x build/bfppp.o > .dump/bfppp-allh.cpp-objdump
